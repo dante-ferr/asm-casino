@@ -9,3 +9,6 @@ local
 docs/book/
 docs/book
 docs/src/.obsidian
+web/node_modules/
+web/dist/
+web/src/generated/

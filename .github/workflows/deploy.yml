@@ -1,4 +1,4 @@
-name: Deploy Documentation
+name: Deploy Casino and Documentation
 
 on:
   push:
@@ -25,14 +25,39 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Install avra
+        run: sudo apt-get update && sudo apt-get install -y avra
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: Install web dependencies
+        run: pnpm --dir web install --frozen-lockfile
+
+      - name: Test the firmware on the emulated board
+        run: pnpm --dir web test
+
+      - name: Build the casino page
+        run: pnpm --dir web build
+
       - name: Install mdBook
         run: |
           mkdir mdbook
           curl -sSL https://github.com/rust-lang/mdBook/releases/download/v0.4.40/mdbook-v0.4.40-x86_64-unknown-linux-gnu.tar.gz | tar -xzC ./mdbook
           echo "$(pwd)/mdbook" >> $GITHUB_PATH
 
+      # The casino is the site root; the documentation lives under /docs/
       - name: Build with mdBook
-        run: mdbook build docs
+        run: |
+          mdbook build docs
+          cp -r docs/book web/dist/docs
 
       - name: Setup Pages
         uses: actions/configure-pages@v4
@@ -40,7 +65,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: 'docs/book'
+          path: 'web/dist'
 
       - name: Deploy to GitHub Pages
         id: deployment

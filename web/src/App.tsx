@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { hold, releaseAll, resetBoard, setMuted, unlockAudio, useSnapshot } from './sim/store';
+import { hold, releaseAll, resetBoard, toggleSound, unlockAudio, useAudible, useSnapshot } from './sim/store';
 import Casino from './ui/Casino';
 import CodePanel from './ui/CodePanel';
 import Schematic from './ui/Schematic';
@@ -12,7 +12,7 @@ export default function App() {
   const [view, setView] = useState<'casino' | 'circuit'>(() => (location.hash === '#circuit' ? 'circuit' : 'casino'));
   const [lang, setLang] = useState<Lang>(() => (localStorage.getItem('lang') === 'pt' ? 'pt' : 'en'));
   const [showCode, setShowCode] = useState(false);
-  const [sound, setSound] = useState(true);
+  const sound = useAudible();
   const t = STRINGS[lang];
 
   useEffect(() => {
@@ -20,12 +20,11 @@ export default function App() {
     document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
   }, [lang]);
   useEffect(() => history.replaceState(null, '', view === 'circuit' ? '#circuit' : location.pathname), [view]);
-  useEffect(() => setMuted(!sound), [sound]);
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.code === 'KeyM') return setSound((on) => !on);
+      if (e.code === 'KeyM') return toggleSound();
       const key = HOTKEYS[e.code];
       if (key === undefined) return;
       // Space and Enter belong to whatever control has keyboard focus
@@ -61,7 +60,7 @@ export default function App() {
           <button {...chip} aria-pressed={showCode} onClick={() => setShowCode((v) => !v)}>{t.code}</button>
         </nav>
         <div className="flex flex-wrap gap-2">
-          <button {...chip} aria-pressed={sound} onClick={() => { setSound((v) => !v); if (!sound) setMuted(false); void unlockAudio(); }}>{t.sound}</button>
+          <button {...chip} aria-pressed={sound} onClick={toggleSound}>{t.sound}</button>
           <button {...chip} onClick={resetBoard}>{t.reset}</button>
           <button {...chip} onClick={() => setLang(lang === 'en' ? 'pt' : 'en')} aria-label={lang === 'en' ? 'Mudar para português' : 'Switch to English'}>
             {lang === 'en' ? 'PT' : 'EN'}

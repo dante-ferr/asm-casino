@@ -70,23 +70,37 @@ let context: AudioContext | null = null;
 let speaker: AudioWorkletNode | null = null;
 let muted = false;
 
+// The Sound button shows what is actually audible, not just the preference: until the
+// browser lets the context run, the page is silent and one click must turn it on.
+const audible = () => !muted && context?.state === 'running';
+const audioListeners = new Set<() => void>();
+const audioChanged = () => audioListeners.forEach((listener) => listener());
+const subscribeAudio = (listener: () => void) => {
+  audioListeners.add(listener);
+  return () => void audioListeners.delete(listener);
+};
+export const useAudible = () => useSyncExternalStore(subscribeAudio, audible);
+
 /** Browsers only allow sound after a user gesture, so this is called from input handlers. */
 export async function unlockAudio() {
   if (muted) return;
   if (context) return void context.resume();
   context = new AudioContext();
+  context.onstatechange = audioChanged;
   const url = URL.createObjectURL(new Blob([WORKLET], { type: 'text/javascript' }));
   await context.audioWorklet.addModule(url);
   URL.revokeObjectURL(url);
   speaker = new AudioWorkletNode(context, 'buzzer', { numberOfInputs: 0, outputChannelCount: [1] });
   speaker.connect(context.destination);
   send({ type: 'audio', on: !muted, sampleRate: context.sampleRate });
+  audioChanged();
 }
 
-export function setMuted(next: boolean) {
-  muted = next;
+export function toggleSound() {
+  muted = audible();
   if (context) {
-    send({ type: 'audio', on: !next, sampleRate: context.sampleRate });
-    void (next ? context.suspend() : context.resume());
-  }
+    send({ type: 'audio', on: !muted, sampleRate: context.sampleRate });
+    void (muted ? context.suspend() : context.resume());
+  } else void unlockAudio();
+  audioChanged();
 }

@@ -55,9 +55,9 @@ Durante a subrotina RESET no arquivo [src/main.asm](../../src/main.asm), as dire
 * PB6 e PB7 são mantidos como entradas porque são usados fisicamente pelo cristal oscilador, que gera o sinal de clock para o microcontrolador funcionar.
 
 ### Configuração da Porta D (DDRD)
-* Configuração: 0b11111110
+* Configuração: 0b11101110
 * PD1 a PD3 são saídas digitais para controlar diretamente as cores verde, vermelha e azul do LED RGB.
-* PD4 é uma saída digital para controlar a alimentação positiva do buzzer na geração de efeitos sonoros e das músicas.
+* PD4 é mantido como entrada no RESET (buzzer em silêncio); as rotinas de som o configuram como saída apenas enquanto tocam efeitos sonoros e músicas, e depois o restauram como entrada.
 * PD5 a PD7 são saídas para controlar individualmente os segmentos A, B e C dos displays de 7 segmentos.
 * PD0 (Pino D0/RX) foi mantido como entrada livre por segurança.
 

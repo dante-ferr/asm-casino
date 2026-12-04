@@ -1,0 +1,61 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-night: #24102e;
+  --color-night-2: #341a40;
+  --color-lacquer: #b3234b;
+  --color-lacquer-deep: #7a1234;
+  --color-brass: #eab54e;
+  --color-brass-deep: #a9741f;
+  --color-ivory: #fff3dc;
+  --color-felt: #14685c;
+  --color-candy: #ff86a6;
+  --font-marquee: 'Limelight', serif;
+  --font-sans: 'Outfit Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+body {
+  @apply bg-night text-ivory font-sans antialiased;
+  background-image: radial-gradient(ellipse 80% 60% at 50% 0%, #4a2358 0%, transparent 70%);
+  background-attachment: fixed;
+  min-height: 100dvh;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-candy);
+  outline-offset: 3px;
+}
+
+.chip {
+  @apply cursor-pointer rounded-full border border-brass/40 px-3.5 py-1.5 text-sm font-medium;
+  transition: transform 140ms var(--ease-out-strong), background-color 140ms ease;
+}
+.chip:active { transform: scale(0.97); }
+.chip[aria-pressed='true'] { @apply bg-brass text-night border-brass; }
+@media (hover: hover) and (pointer: fine) {
+  .chip:hover:not([aria-pressed='true']) { @apply bg-ivory/10; }
+}
+
+/* Arcade key: the cap travels into its brass collar */
+.arcade {
+  @apply cursor-pointer select-none rounded-full border-0 bg-transparent p-0;
+  touch-action: none;
+}
+.arcade-collar {
+  @apply block rounded-full p-2;
+  background: linear-gradient(180deg, #ffe3a0, #a9741f);
+  box-shadow: 0 6px 14px #0006;
+}
+.arcade-cap {
+  @apply grid size-14 place-items-center rounded-full text-xl font-bold sm:size-16;
+  transform: translateY(-6px);
+  box-shadow: 0 7px 0 var(--cap-side), inset 0 3px 6px #fff8;
+  background: var(--cap);
+  transition: transform 90ms var(--ease-out-strong), box-shadow 90ms var(--ease-out-strong);
+}
+.arcade[data-down='true'] .arcade-cap {
+  transform: translateY(0);
+  box-shadow: 0 1px 0 var(--cap-side), inset 0 3px 6px #fff4;
+}

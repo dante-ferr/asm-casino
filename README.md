@@ -10,7 +10,25 @@ O circuito foi desenvolvido com o auxílio da simulação do SimulIDE, mas com a
 
 A documentação detalhada com guias de hardware, regras e estrutura de código está disponível em:
 
--> **[Acesse a Documentação Online](https://dante-ferr.github.io/asm-casino/)**
+-> **[Acesse a Documentação Online](https://dante-ferr.github.io/asm-casino/docs/)**
+
+## Jogue no navegador
+
+-> **[Abra o cassino](https://dante-ferr.github.io/asm-casino/)**
+
+A página executa o firmware montado a partir de `src/` (build do SimulIDE) em um ATmega328P emulado com [avr8js](https://github.com/wokwi/avr8js), com modelos dos periféricos do circuito. Não é uma simulação elétrica: tensões dos botões, persistência dos displays e cores do LED são aproximadas.
+
+Para rodar localmente (requer `avra`, Node.js e `pnpm`):
+
+```bash
+pnpm --dir web install
+```
+
+```bash
+pnpm --dir web dev
+```
+
+Os testes do firmware no hardware emulado rodam com `pnpm --dir web test`.
 
 ---
 
